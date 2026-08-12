@@ -1,18 +1,9 @@
-# Session 1 — KeeperHub core infra + BSC execution layer
+# Session 2 — Celo payments agent → KeeperHub
 
-New:
-- lib/keeperhub/client.ts   — shared Direct Execution API client (simulate → broadcast → poll, idempotency)
-- lib/keeperhub/chains.ts   — chain ID map + note on non-EVM chains KeeperHub can't cover
-- app/api/agent/wallet/route.ts — new GET route, returns the KeeperHub org wallet address
+Changed:
+- lib/celo/client.ts   — sendCELO/sendToken/sendCUSD/approveToken/swapViaMento now via safeWrite; constructor no longer takes a privateKey
+- lib/celo/erc8004.ts  — registerAgent() now via safeWrite instead of client.getWallet()
 
-Changed (private key removed, KeeperHub-backed writes):
-- lib/twak/client.ts, lib/twak/networkClient.ts
-- app/api/agent/{execute,register,portfolio,status,loop}/route.ts
-- lib/agentStore.ts        — dropped privateKey/encryptedKey fields
-- components/tabs/AgentWalletTab.tsx — dropped generate/import/unlock wizard
-- hooks/useAgentLoop.ts, hooks/usePortfolio.ts — dropped privateKey gating
-
-Env: requires KEEPERHUB_API_KEY. See KEEPERHUB_MIGRATION.md for full detail.
-
-Depends on nothing else. Apply this session first — session 2 (Celo) and
-session 3 (Mantle) both import from lib/keeperhub/client.ts added here.
+Requires session 1 (lib/keeperhub/client.ts).
+No route currently instantiates CeloClient — wire it up wherever the Celo
+payments agent's API route lives when that's built.
